@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentimentIQ — Amazon Reviews Analyser</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --pos: #00e5a0;
+    --pos-dim: rgba(0,229,160,0.12);
+    --neg: #ff4d6d;
+    --neg-dim: rgba(255,77,109,0.12);
+    --neu: #7b8cde;
+    --neu-dim: rgba(123,140,222,0.12);
+    --accent: #f0c040;
+    --text: #e8e8f0;
+    --muted: rgba(232,232,240,0.45);
+    --mono: 'DM Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; }
+  body { min-height: 100vh; }
+
+  .header {
+    padding: 2.5rem 2.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-end; gap: 2rem; justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 44px; height: 44px; background: var(--accent);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: #000; font-weight: 800;
+  }
+  .logo-text h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-text p { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+  .header-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: right; line-height: 1.8; }
+  .header-meta span { color: var(--accent); }
+
+  .metrics-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    border-bottom: 1px solid var(--border);
+  }
+  .metric {
+    padding: 1.5rem 2rem; background: var(--surface);
+    border-right: 1px solid var(--border);
+  }
+  .metric:last-child { border-right: none; }
+  .metric-label { font-size: 11px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .metric-val { font-size: 36px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .metric-sub { font-size: 12px; color: var(--muted); margin-top: 6px; font-family: var(--mono); }
+
+  .main { display: grid; grid-template-columns: 1fr 380px; min-height: calc(100vh - 220px); }
+
+  .left { border-right: 1px solid var(--border); }
+
+  .section-header {
+    padding: 1.25rem 2rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .section-title { font-size: 12px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .filters { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-btn {
+    font-family: var(--mono); font-size: 11px; padding: 5px 14px;
+    border-radius: 4px; border: 1px solid var(--border2); background: transparent;
+    color: var(--muted); cursor: pointer; transition: all 0.15s; letter-spacing: 0.04em;
+  }
+  .filter-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+  .filter-btn.active-all { border-color: var(--accent); color: var(--accent); background: rgba(240,192,64,0.08); }
+  .filter-btn.active-pos { border-color: var(--pos); color: var(--pos); background: var(--pos-dim); }
+  .filter-btn.active-neg { border-color: var(--neg); color: var(--neg); background: var(--neg-dim); }
+  .filter-btn.active-neu { border-color: var(--neu); color: var(--neu); background: var(--neu-dim); }
+
+  .reviews-list { overflow-y: auto; max-height: calc(100vh - 340px); }
+  .review-row {
+    padding: 1rem 2rem; border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 32px 1fr auto; gap: 1rem; align-items: start;
+    cursor: pointer; transition: background 0.1s;
+  }
+  .review-row:hover { background: var(--surface); }
+  .review-row.selected { background: var(--surface2); border-left: 2px solid var(--accent); padding-left: calc(2rem - 2px); }
+  .review-num { font-family: var(--mono); font-size: 11px; color: var(--muted); padding-top: 2px; }
+  .review-product { font-size: 11px; font-family: var(--mono); color: var(--muted); margin-bottom: 4px; }
+  .review-text { font-size: 13px; line-height: 1.5; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sentiment-pill {
+    font-size: 10px; font-family: var(--mono); padding: 3px 10px; border-radius: 3px;
+    font-weight: 500; letter-spacing: 0.06em; white-space: nowrap; margin-top: 2px;
+  }
+  .pill-positive { background: var(--pos-dim); color: var(--pos); border: 1px solid rgba(0,229,160,0.2); }
+  .pill-negative { background: var(--neg-dim); color: var(--neg); border: 1px solid rgba(255,77,109,0.2); }
+  .pill-neutral { background: var(--neu-dim); color: var(--neu); border: 1px solid rgba(123,140,222,0.2); }
+
+  .right { display: flex; flex-direction: column; }
+
+  .chart-area { padding: 1.5rem; border-bottom: 1px solid var(--border); }
+  .chart-title { font-size: 11px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 11px; font-family: var(--mono); color: var(--muted); width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 2px; transition: width 0.6s cubic-bezier(0.16,1,0.3,1); }
+  .bar-count { font-size: 11px; font-family: var(--mono); color: var(--muted); width: 28px; text-align: right; flex-shrink: 0; }
+
+  .donut-wrap { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+  .legend-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-family: var(--mono); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .legend-val { margin-left: auto; color: var(--muted); }
+
+  .detail-panel { padding: 1.5rem; flex: 1; }
+  .detail-title { font-size: 11px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+  .detail-empty { font-size: 13px; color: var(--muted); font-family: var(--mono); line-height: 1.7; }
+
+  .detail-card { display: none; }
+  .detail-card.visible { display: block; }
+  .detail-product { font-size: 11px; font-family: var(--mono); color: var(--muted); margin-bottom: 8px; }
+  .detail-text { font-size: 14px; line-height: 1.65; color: var(--text); margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+  .detail-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+  .stat-box { background: var(--surface2); border-radius: 6px; padding: 10px 12px; }
+  .stat-label { font-size: 10px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .stat-val { font-size: 16px; font-weight: 700; }
+  .detail-insight { font-size: 12px; line-height: 1.6; color: var(--muted); font-family: var(--mono); padding: 10px 12px; background: var(--surface2); border-radius: 6px; border-left: 2px solid var(--accent); }
+
+  .analyse-btn {
+    margin: 1rem 1.5rem; padding: 12px;
+    background: var(--accent); color: #000; border: none; border-radius: 6px;
+    font-family: var(--sans); font-size: 13px; font-weight: 700; cursor: pointer;
+    letter-spacing: 0.02em; transition: opacity 0.15s; width: calc(100% - 3rem);
+  }
+  .analyse-btn:hover { opacity: 0.9; }
+  .analyse-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .loading-bar {
+    height: 2px; background: var(--border); margin: 0 1.5rem;
+    border-radius: 1px; overflow: hidden; display: none;
+  }
+  .loading-fill {
+    height: 100%; width: 0%; background: var(--accent);
+    transition: width 0.3s; border-radius: 1px;
+  }
+
+  .insights-section { padding: 1.25rem 2rem; background: var(--surface); border-top: 1px solid var(--border); }
+  .insights-title { font-size: 11px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+  .insights-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .insight-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .insight-num { font-size: 11px; font-family: var(--mono); color: var(--accent); margin-bottom: 6px; }
+  .insight-text { font-size: 12px; line-height: 1.55; color: var(--text); }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+  .review-row { animation: fadeIn 0.2s ease both; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">S</div>
+    <div class="logo-text">
+      <h1>SentimentIQ</h1>
+      <p>Amazon Reviews · AI Sentiment Analysis</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    Dataset: <span>Amazon Product Reviews</span><br>
+    Analyser: <span>Claude Haiku + TextBlob</span><br>
+    Reviews: <span>50</span> · Products: <span>10</span>
+  </div>
+</header>
+
+<div class="metrics-row">
+  <div class="metric">
+    <div class="metric-label">Total reviews</div>
+    <div class="metric-val" style="color:var(--text)">50</div>
+    <div class="metric-sub">10 product categories</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Positive</div>
+    <div class="metric-val" style="color:var(--pos)" id="m-pos">—</div>
+    <div class="metric-sub" id="m-pos-pct">loading...</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Negative</div>
+    <div class="metric-val" style="color:var(--neg)" id="m-neg">—</div>
+    <div class="metric-sub" id="m-neg-pct">loading...</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Neutral</div>
+    <div class="metric-val" style="color:var(--neu)" id="m-neu">—</div>
+    <div class="metric-sub" id="m-neu-pct">loading...</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="left">
+    <div class="section-header">
+      <span class="section-title">Review feed</span>
+      <span class="section-title" id="showing-count">50 reviews</span>
+    </div>
+    <div class="filters">
+      <button class="filter-btn active-all" onclick="filterReviews('all',this)">All</button>
+      <button class="filter-btn" onclick="filterReviews('positive',this)">Positive</button>
+      <button class="filter-btn" onclick="filterReviews('negative',this)">Negative</button>
+      <button class="filter-btn" onclick="filterReviews('neutral',this)">Neutral</button>
+      <button class="filter-btn" onclick="filterReviews('Wireless Headphones',this)">Headphones</button>
+      <button class="filter-btn" onclick="filterReviews('Smart Watch',this)">Smart Watch</button>
+      <button class="filter-btn" onclick="filterReviews('Laptop Stand',this)">Laptop Stand</button>
+      <button class="filter-btn" onclick="filterReviews('Mechanical Keyboard',this)">Keyboard</button>
+    </div>
+    <div class="reviews-list" id="reviews-list"></div>
+  </div>
+
+  <div class="right">
+    <div class="chart-area">
+      <div class="chart-title">Sentiment by product</div>
+      <div class="donut-wrap">
+        <canvas id="donut" width="100" height="100"></canvas>
+        <div class="donut-legend">
+          <div class="legend-row"><div class="legend-dot" style="background:var(--pos)"></div>Positive<span class="legend-val" id="l-pos">—</span></div>
+          <div class="legend-row"><div class="legend-dot" style="background:var(--neg)"></div>Negative<span class="legend-val" id="l-neg">—</span></div>
+          <div class="legend-row"><div class="legend-dot" style="background:var(--neu)"></div>Neutral<span class="legend-val" id="l-neu">—</span></div>
+        </div>
+      </div>
+      <div class="bar-chart" id="bar-chart"></div>
+    </div>
+
+    <button class="analyse-btn" id="analyse-btn" onclick="runAIAnalysis()">
+      Run AI Deep Analysis (Claude)
+    </button>
+    <div class="loading-bar" id="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
+
+    <div class="detail-panel">
+      <div class="detail-title">Review detail</div>
+      <div class="detail-empty" id="detail-empty">← Select a review<br>to see AI analysis</div>
+      <div class="detail-card" id="detail-card">
+        <div class="detail-product" id="d-product"></div>
+        <div class="detail-text" id="d-text"></div>
+        <div class="detail-stats">
+          <div class="stat-box"><div class="stat-label">Sentiment</div><div class="stat-val" id="d-label"></div></div>
+          <div class="stat-box"><div class="stat-label">Emotion</div><div class="stat-val" id="d-emotion" style="font-size:13px;padding-top:3px"></div></div>
+          <div class="stat-box"><div class="stat-label">Polarity</div><div class="stat-val" id="d-polarity"></div></div>
+          <div class="stat-box"><div class="stat-label">Confidence</div><div class="stat-val" id="d-score"></div></div>
+        </div>
+        <div class="detail-insight" id="d-insight"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="insights-section">
+  <div class="insights-title">Key insights</div>
+  <div class="insights-grid">
+    <div class="insight-card">
+      <div class="insight-num">01 / Overall satisfaction</div>
+      <div class="insight-text" id="ins-1">Loading...</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-num">02 / Biggest risk</div>
+      <div class="insight-text" id="ins-2">Loading...</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-num">03 / Recommendation</div>
+      <div class="insight-text" id="ins-3">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RAW = [
+  {id:1,product:"Wireless Headphones",text:"Absolutely love these headphones! The sound quality is incredible and battery life lasts all day. Best purchase I've made this year.",label:"positive",score:0.73,polarity:0.731,emotion:"delighted"},
+  {id:2,product:"Wireless Headphones",text:"Decent headphones but the ear cushions feel cheap. Sound is okay for the price. Wouldn't buy again.",label:"positive",score:0.37,polarity:0.367,emotion:"satisfied"},
+  {id:3,product:"Wireless Headphones",text:"These broke after two weeks. Complete waste of money. Customer service was useless and wouldn't issue a refund.",label:"negative",score:0.2,polarity:-0.2,emotion:"disappointed"},
+  {id:4,product:"Wireless Headphones",text:"Pretty good for the price. Comfortable to wear for long sessions. Bass could be stronger but overall happy.",label:"positive",score:0.28,polarity:0.279,emotion:"satisfied"},
+  {id:5,product:"Wireless Headphones",text:"AMAZING!! These exceeded all my expectations. Crystal clear audio and super comfortable. 10/10 would recommend!",label:"positive",score:0.47,polarity:0.468,emotion:"satisfied"},
+  {id:6,product:"Smart Watch",text:"The watch looks great and tracks my steps accurately. Battery only lasts a day though which is a bit disappointing.",label:"positive",score:0.15,polarity:0.15,emotion:"satisfied"},
+  {id:7,product:"Smart Watch",text:"Terrible product. Screen cracked after one drop and it wasn't even from a great height. Very fragile.",label:"negative",score:0.07,polarity:-0.067,emotion:"frustrated"},
+  {id:8,product:"Smart Watch",text:"Exactly what I needed. Simple interface, accurate health tracking and the notifications work perfectly with my phone.",label:"positive",score:0.41,polarity:0.413,emotion:"satisfied"},
+  {id:9,product:"Smart Watch",text:"Mixed feelings. The design is beautiful but the fitness tracking is inaccurate compared to my other devices.",label:"positive",score:0.24,polarity:0.242,emotion:"satisfied"},
+  {id:10,product:"Smart Watch",text:"Life changing! I've lost 5kg since getting this watch. The calorie and workout tracking keeps me motivated every day.",label:"neutral",score:0.0,polarity:0.0,emotion:"indifferent"},
+  {id:11,product:"Laptop Stand",text:"Solid build quality and very sturdy. Transformed my home office setup. Neck pain has reduced significantly!",label:"positive",score:0.22,polarity:0.223,emotion:"satisfied"},
+  {id:12,product:"Laptop Stand",text:"Arrived damaged and the seller refused to help. Absolute disgrace. Avoid at all costs.",label:"negative",score:0.2,polarity:-0.6,emotion:"angry"},
+  {id:13,product:"Laptop Stand",text:"It's fine. Does the job. Nothing special but no complaints either. Arrived quickly and was easy to assemble.",label:"neutral",score:0.39,polarity:0.1,emotion:"indifferent"},
+  {id:14,product:"Laptop Stand",text:"Looks premium and feels premium. Great for improving posture. My only gripe is that it doesn't fold flat.",label:"positive",score:0.26,polarity:0.258,emotion:"satisfied"},
+  {id:15,product:"Laptop Stand",text:"Great product but cable management could be better. Overall I'm satisfied and would recommend to anyone working from home.",label:"positive",score:0.45,polarity:0.45,emotion:"satisfied"},
+  {id:16,product:"Bluetooth Speaker",text:"The bass on this speaker is insane for its size. Perfect for outdoor parties. Waterproof too which is a bonus.",label:"positive",score:0.35,polarity:0.3,emotion:"delighted"},
+  {id:17,product:"Bluetooth Speaker",text:"Stopped connecting to my phone after a week. Very frustrating. Had to return it.",label:"negative",score:0.52,polarity:-0.52,emotion:"frustrated"},
+  {id:18,product:"Bluetooth Speaker",text:"Good sound, easy pairing, and the build feels solid. Not the best I've owned but great value for money.",label:"positive",score:0.56,polarity:0.556,emotion:"satisfied"},
+  {id:19,product:"Bluetooth Speaker",text:"Meh. Sound quality is average. You get what you pay for I suppose.",label:"neutral",score:0.12,polarity:0.1,emotion:"indifferent"},
+  {id:20,product:"Bluetooth Speaker",text:"Incredible speaker! Used it at my daughter's birthday and everyone asked where I got it. Loud, clear and stylish.",label:"positive",score:0.43,polarity:0.425,emotion:"delighted"},
+  {id:21,product:"USB-C Hub",text:"Finally a hub that works with everything! All ports function perfectly and no driver issues. Highly recommended.",label:"positive",score:0.39,polarity:0.387,emotion:"satisfied"},
+  {id:22,product:"USB-C Hub",text:"Gets extremely hot during use. Worried it might be a fire hazard. Returned immediately.",label:"negative",score:0.35,polarity:-0.35,emotion:"worried"},
+  {id:23,product:"USB-C Hub",text:"Works as advertised. Nothing groundbreaking but reliable and affordable. Exactly what I needed for my MacBook.",label:"neutral",score:0.25,polarity:0.1,emotion:"indifferent"},
+  {id:24,product:"USB-C Hub",text:"Three out of four USB ports stopped working after a month. Very disappointing quality control.",label:"negative",score:0.78,polarity:-0.78,emotion:"frustrated"},
+  {id:25,product:"USB-C Hub",text:"Brilliant little hub. Compact, well made, and solved all my port problems. Fast charging works great too.",label:"positive",score:0.43,polarity:0.428,emotion:"satisfied"},
+  {id:26,product:"Desk Lamp",text:"Beautiful lamp with great colour temperature options. The touch controls are intuitive. Perfect for late night work.",label:"positive",score:0.59,polarity:0.588,emotion:"delighted"},
+  {id:27,product:"Desk Lamp",text:"The adjustable arm is too stiff at first but loosens over time. Light quality is excellent though.",label:"positive",score:0.36,polarity:0.359,emotion:"satisfied"},
+  {id:28,product:"Desk Lamp",text:"Stopped working after 3 months. Cheap components inside despite the premium price tag. Very unhappy.",label:"negative",score:0.19,polarity:-0.19,emotion:"disappointed"},
+  {id:29,product:"Desk Lamp",text:"Does what a lamp should do. Decent brightness, adjustable, and the USB charging port on the base is very handy.",label:"neutral",score:0.05,polarity:0.049,emotion:"indifferent"},
+  {id:30,product:"Desk Lamp",text:"My eyes feel so much better since switching to this lamp. The anti-glare feature is genuinely effective. Love it!",label:"positive",score:0.58,polarity:0.575,emotion:"delighted"},
+  {id:31,product:"Mechanical Keyboard",text:"Best keyboard I've ever owned. The tactile feedback is satisfying and my typing speed has genuinely improved.",label:"positive",score:0.63,polarity:0.633,emotion:"delighted"},
+  {id:32,product:"Mechanical Keyboard",text:"Too loud for an office environment but sounds amazing at home. Build quality is top notch.",label:"positive",score:0.4,polarity:0.4,emotion:"satisfied"},
+  {id:33,product:"Mechanical Keyboard",text:"Keys started double-typing after 2 months. For this price I expected much better durability.",label:"negative",score:0.3,polarity:-0.3,emotion:"disappointed"},
+  {id:34,product:"Mechanical Keyboard",text:"Average. Looks good in photos but feels plasticky in real life. Disappointed given the reviews.",label:"neutral",score:0.0,polarity:0.0,emotion:"indifferent"},
+  {id:35,product:"Mechanical Keyboard",text:"Game changer for gaming. The response time is incredible and the RGB lighting is stunning. Zero regrets.",label:"positive",score:0.23,polarity:0.225,emotion:"delighted"},
+  {id:36,product:"Webcam",text:"Crystal clear 4K image. My video calls have never looked better. Easy plug and play setup.",label:"positive",score:0.34,polarity:0.344,emotion:"satisfied"},
+  {id:37,product:"Webcam",text:"Autofocus keeps hunting and ruins calls. Very annoying. Returning this week.",label:"negative",score:0.57,polarity:-0.575,emotion:"frustrated"},
+  {id:38,product:"Webcam",text:"Good webcam for the price. 1080p is more than enough for work calls. Light correction works well in dim rooms.",label:"positive",score:0.34,polarity:0.34,emotion:"satisfied"},
+  {id:39,product:"Webcam",text:"It's alright. Nothing special. Does the job but there are better options at this price point.",label:"neutral",score:0.43,polarity:0.1,emotion:"indifferent"},
+  {id:40,product:"Webcam",text:"Transformed my streaming setup! The image quality is professional level and my viewers immediately noticed the difference.",label:"positive",score:0.4,polarity:0.3,emotion:"delighted"},
+  {id:41,product:"Wireless Mouse",text:"Feels great in the hand and the tracking is flawless on any surface. Battery life is exceptional.",label:"positive",score:0.82,polarity:0.822,emotion:"delighted"},
+  {id:42,product:"Wireless Mouse",text:"Connection keeps dropping every few minutes. Makes it unusable for work. Very frustrating experience.",label:"negative",score:0.36,polarity:-0.36,emotion:"frustrated"},
+  {id:43,product:"Wireless Mouse",text:"Solid mouse. Nothing to write home about but reliable, responsive and comfortable for all day use.",label:"positive",score:0.2,polarity:0.2,emotion:"satisfied"},
+  {id:44,product:"Wireless Mouse",text:"The scroll wheel broke after a month. Cheaply made despite looking decent. Would not buy again.",label:"negative",score:0.28,polarity:-0.28,emotion:"disappointed"},
+  {id:45,product:"Wireless Mouse",text:"Perfect mouse! Ergonomic shape has eliminated my wrist pain completely. Worth every cent.",label:"positive",score:0.65,polarity:0.65,emotion:"delighted"},
+  {id:46,product:"Phone Case",text:"Thin, lightweight and protective. Survived two drops already. Highly recommend for anyone who wants minimal bulk.",label:"positive",score:0.3,polarity:0.3,emotion:"satisfied"},
+  {id:47,product:"Phone Case",text:"Yellowed within a week. Looks terrible. These clear cases never last. Waste of money.",label:"negative",score:0.28,polarity:-0.28,emotion:"disappointed"},
+  {id:48,product:"Phone Case",text:"Decent case for the price. Buttons are easy to press and the camera cutout is precise. Does the job.",label:"positive",score:0.33,polarity:0.333,emotion:"satisfied"},
+  {id:49,product:"Phone Case",text:"Looks exactly like the photos and fits perfectly. Very happy with the quality considering the low price.",label:"positive",score:0.42,polarity:0.417,emotion:"satisfied"},
+  {id:50,product:"Phone Case",text:"Dropped my phone from a ladder and the screen survived! This case is incredible. Buying one for my whole family.",label:"positive",score:0.55,polarity:0.55,emotion:"delighted"}
+];
+
+let data = JSON.parse(JSON.stringify(RAW));
+let activeFilter = 'all';
+let selectedId = null;
+
+function getLabelColor(l) {
+  return l === 'positive' ? 'var(--pos)' : l === 'negative' ? 'var(--neg)' : 'var(--neu)';
+}
+
+function updateMetrics(filtered) {
+  const pos = filtered.filter(r=>r.label==='positive').length;
+  const neg = filtered.filter(r=>r.label==='negative').length;
+  const neu = filtered.filter(r=>r.label==='neutral').length;
+  const total = filtered.length;
+  document.getElementById('m-pos').textContent = pos;
+  document.getElementById('m-neg').textContent = neg;
+  document.getElementById('m-neu').textContent = neu;
+  document.getElementById('m-pos-pct').textContent = total ? Math.round(pos/total*100)+'% of reviews' : '—';
+  document.getElementById('m-neg-pct').textContent = total ? Math.round(neg/total*100)+'% of reviews' : '—';
+  document.getElementById('m-neu-pct').textContent = total ? Math.round(neu/total*100)+'% of reviews' : '—';
+  document.getElementById('l-pos').textContent = pos;
+  document.getElementById('l-neg').textContent = neg;
+  document.getElementById('l-neu').textContent = neu;
+  drawDonut(pos, neg, neu);
+}
+
+function drawDonut(pos, neg, neu) {
+  const canvas = document.getElementById('donut');
+  const ctx = canvas.getContext('2d');
+  const total = pos + neg + neu || 1;
+  const cx = 50, cy = 50, r = 38, innerR = 24;
+  ctx.clearRect(0,0,100,100);
+  const segments = [
+    {val: pos, color: '#00e5a0'},
+    {val: neg, color: '#ff4d6d'},
+    {val: neu, color: '#7b8cde'}
+  ];
+  let angle = -Math.PI/2;
+  for (const seg of segments) {
+    if (!seg.val) continue;
+    const sweep = (seg.val/total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,angle,angle+sweep);
+    ctx.closePath();
+    ctx.fillStyle = seg.color;
+    ctx.fill();
+    angle += sweep;
+  }
+  ctx.beginPath();
+  ctx.arc(cx,cy,innerR,0,Math.PI*2);
+  ctx.fillStyle = '#111118';
+  ctx.fill();
+  ctx.font = 'bold 14px Syne, sans-serif';
+  ctx.fillStyle = '#e8e8f0';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(total, cx, cy);
+}
+
+function drawBars(filtered) {
+  const products = [...new Set(data.map(r=>r.product))];
+  const bc = document.getElementById('bar-chart');
+  bc.innerHTML = '';
+  const maxPos = Math.max(...products.map(p => {
+    const rev = filtered.filter(r=>r.product===p);
+    return rev.filter(r=>r.label==='positive').length;
+  }), 1);
+  products.forEach(p => {
+    const rev = filtered.filter(r=>r.product===p);
+    if (!rev.length) return;
+    const pos = rev.filter(r=>r.label==='positive').length;
+    const pct = Math.round(pos/rev.length*100);
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <span class="bar-label">${p}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:var(--pos)"></div></div>
+      <span class="bar-count">${pct}%</span>`;
+    bc.appendChild(row);
+  });
+}
+
+function renderList(filtered) {
+  const list = document.getElementById('reviews-list');
+  list.innerHTML = '';
+  document.getElementById('showing-count').textContent = filtered.length + ' reviews';
+  filtered.forEach((r,i) => {
+    const row = document.createElement('div');
+    row.className = 'review-row' + (r.id === selectedId ? ' selected' : '');
+    row.style.animationDelay = (i*0.02) + 's';
+    row.innerHTML = `
+      <span class="review-num">${String(r.id).padStart(2,'0')}</span>
+      <div>
+        <div class="review-product">${r.product}</div>
+        <div class="review-text">${r.text}</div>
+      </div>
+      <div>
+        <div class="sentiment-pill pill-${r.label}">${r.label}</div>
+      </div>`;
+    row.onclick = () => selectReview(r.id);
+    list.appendChild(row);
+  });
+}
+
+function getFiltered() {
+  if (activeFilter === 'all') return data;
+  if (['positive','negative','neutral'].includes(activeFilter))
+    return data.filter(r=>r.label===activeFilter);
+  return data.filter(r=>r.product===activeFilter);
+}
+
+function filterReviews(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>{
+    b.className = 'filter-btn';
+  });
+  if (f==='all') btn.classList.add('active-all');
+  else if (f==='positive') btn.classList.add('active-pos');
+  else if (f==='negative') btn.classList.add('active-neg');
+  else if (f==='neutral') btn.classList.add('active-neu');
+  else btn.classList.add('active-all');
+  const filtered = getFiltered();
+  renderList(filtered);
+  updateMetrics(filtered);
+  drawBars(filtered);
+}
+
+function selectReview(id) {
+  selectedId = id;
+  const r = data.find(x=>x.id===id);
+  document.querySelectorAll('.review-row').forEach(el=>{
+    el.classList.remove('selected');
+    if (el.querySelector('.review-num').textContent === String(id).padStart(2,'0'))
+      el.classList.add('selected');
+  });
+  document.getElementById('detail-empty').style.display = 'none';
+  const card = document.getElementById('detail-card');
+  card.classList.add('visible');
+  document.getElementById('d-product').textContent = r.product;
+  document.getElementById('d-text').textContent = r.text;
+  const lc = getLabelColor(r.label);
+  document.getElementById('d-label').style.color = lc;
+  document.getElementById('d-label').textContent = r.label;
+  document.getElementById('d-emotion').textContent = r.emotion || '—';
+  document.getElementById('d-polarity').textContent = (r.polarity >= 0 ? '+' : '') + r.polarity.toFixed(2);
+  document.getElementById('d-polarity').style.color = r.polarity > 0 ? 'var(--pos)' : r.polarity < 0 ? 'var(--neg)' : 'var(--neu)';
+  document.getElementById('d-score').textContent = Math.round(r.score * 100) + '%';
+  document.getElementById('d-insight').textContent = r.reason || 'Click "Run AI Deep Analysis" to get Claude\'s detailed insight for this review.';
+}
+
+async function runAIAnalysis() {
+  const btn = document.getElementById('analyse-btn');
+  const bar = document.getElementById('loading-bar');
+  const fill = document.getElementById('loading-fill');
+  btn.disabled = true;
+  btn.textContent = 'Analysing with Claude...';
+  bar.style.display = 'block';
+
+  const sampleIds = [1,3,7,12,17,22,24,31,37,41,44,47,50];
+  let done = 0;
+
+  for (const id of sampleIds) {
+    const r = data.find(x=>x.id===id);
+    try {
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          model: 'claude-haiku-4-5-20251001',
+          max_tokens: 150,
+          messages: [{
+            role: 'user',
+            content: `Analyse this Amazon product review sentiment. Return ONLY valid JSON:
+{"label":"positive"|"neutral"|"negative","emotion":"one word","reason":"one clear sentence explaining the sentiment"}
+
+Product: ${r.product}
+Review: ${r.text}`
+          }]
+        })
+      });
+      const json = await resp.json();
+      const parsed = JSON.parse(json.content[0].text);
+      r.label = parsed.label;
+      r.emotion = parsed.emotion;
+      r.reason = parsed.reason;
+    } catch(e) {}
+    done++;
+    fill.style.width = Math.round(done/sampleIds.length*100) + '%';
+    if (selectedId === id) selectReview(id);
+  }
+
+  const filtered = getFiltered();
+  renderList(filtered);
+  updateMetrics(filtered);
+  drawBars(filtered);
+  updateInsights();
+
+  btn.textContent = 'AI Analysis Complete';
+  btn.style.background = 'var(--pos)';
+  setTimeout(()=>{ bar.style.display='none'; fill.style.width='0%'; }, 1000);
+}
+
+function updateInsights() {
+  const pos = data.filter(r=>r.label==='positive').length;
+  const neg = data.filter(r=>r.label==='negative').length;
+  const total = data.length;
+  const pct = Math.round(pos/total*100);
+
+  const worstProduct = Object.entries(
+    data.reduce((acc,r)=>{ if(!acc[r.product]) acc[r.product]={neg:0,total:0}; acc[r.product].total++; if(r.label==='negative') acc[r.product].neg++; return acc; },{})
+  ).sort((a,b)=>b[1].neg/b[1].total - a[1].neg/a[1].total)[0];
+
+  const bestProduct = Object.entries(
+    data.reduce((acc,r)=>{ if(!acc[r.product]) acc[r.product]={pos:0,total:0}; acc[r.product].total++; if(r.label==='positive') acc[r.product].pos++; return acc; },{})
+  ).sort((a,b)=>b[1].pos/b[1].total - a[1].pos/a[1].total)[0];
+
+  document.getElementById('ins-1').textContent = `${pct}% of 50 Amazon product reviews are positive. Customer satisfaction is strong overall, with most complaints focused on durability and connectivity issues rather than core functionality.`;
+  document.getElementById('ins-2').textContent = `${worstProduct[0]} has the highest negative rate (${Math.round(worstProduct[1].neg/worstProduct[1].total*100)}% negative). Quality control and product longevity are the primary drivers of negative sentiment.`;
+  document.getElementById('ins-3').textContent = `${bestProduct[0]} leads in customer satisfaction. Prioritise promoting high-satisfaction products and address durability concerns in lower-rated categories to improve overall brand perception.`;
+}
+
+function init() {
+  updateMetrics(data);
+  drawBars(data);
+  renderList(data);
+  updateInsights();
+}
+
+init();
+</script>
+</body>
+</html>

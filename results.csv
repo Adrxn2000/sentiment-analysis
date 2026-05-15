@@ -1,0 +1,51 @@
+id,product,text,label,score,polarity,subjectivity,emotion
+1,Wireless Headphones,Absolutely love these headphones! The sound quality is incredible and battery life lasts all day. Best purchase I've made this year.,positive,0.73,0.731,0.55,delighted
+2,Wireless Headphones,Decent headphones but the ear cushions feel cheap. Sound is okay for the price. Wouldn't buy again.,positive,0.37,0.367,0.567,satisfied
+3,Wireless Headphones,These broke after two weeks. Complete waste of money. Customer service was useless and wouldn't issue a refund.,negative,0.2,-0.2,0.2,disappointed
+4,Wireless Headphones,Pretty good for the price. Comfortable to wear for long sessions. Bass could be stronger but overall happy.,positive,0.28,0.279,0.614,satisfied
+5,Wireless Headphones,AMAZING!! These exceeded all my expectations. Crystal clear audio and super comfortable. 10/10 would recommend!,positive,0.47,0.468,0.688,satisfied
+6,Smart Watch,The watch looks great and tracks my steps accurately. Battery only lasts a day though which is a bit disappointing.,positive,0.15,0.15,0.771,satisfied
+7,Smart Watch,Terrible product. Screen cracked after one drop and it wasn't even from a great height. Very fragile.,neutral,0.07,-0.067,0.8,indifferent
+8,Smart Watch,"Exactly what I needed. Simple interface, accurate health tracking and the notifications work perfectly with my phone.",positive,0.41,0.413,0.56,satisfied
+9,Smart Watch,Mixed feelings. The design is beautiful but the fitness tracking is inaccurate compared to my other devices.,positive,0.24,0.242,0.542,satisfied
+10,Smart Watch,Life changing! I've lost 5kg since getting this watch. The calorie and workout tracking keeps me motivated every day.,neutral,0.0,0.0,0.0,indifferent
+11,Laptop Stand,Solid build quality and very sturdy. Transformed my home office setup. Neck pain has reduced significantly!,positive,0.22,0.223,0.425,satisfied
+12,Laptop Stand,Arrived damaged and the seller refused to help. Absolute disgrace. Avoid at all costs.,positive,0.2,0.2,0.9,satisfied
+13,Laptop Stand,It's fine. Does the job. Nothing special but no complaints either. Arrived quickly and was easy to assemble.,positive,0.39,0.385,0.601,satisfied
+14,Laptop Stand,Looks premium and feels premium. Great for improving posture. My only gripe is that it doesn't fold flat.,positive,0.26,0.258,0.625,satisfied
+15,Laptop Stand,Great product but cable management could be better. Overall I'm satisfied and would recommend to anyone working from home.,positive,0.45,0.45,0.562,satisfied
+16,Bluetooth Speaker,The bass on this speaker is insane for its size. Perfect for outdoor parties. Waterproof too which is a bonus.,neutral,0.05,-0.05,0.833,indifferent
+17,Bluetooth Speaker,Stopped connecting to my phone after a week. Very frustrating. Had to return it.,negative,0.52,-0.52,1.0,frustrated
+18,Bluetooth Speaker,"Good sound, easy pairing, and the build feels solid. Not the best I've owned but great value for money.",positive,0.56,0.556,0.497,delighted
+19,Bluetooth Speaker,Meh. Sound quality is average. You get what you pay for I suppose.,positive,0.12,0.125,0.4,satisfied
+20,Bluetooth Speaker,"Incredible speaker! Used it at my daughter's birthday and everyone asked where I got it. Loud, clear and stylish.",positive,0.43,0.425,0.771,satisfied
+21,USB-C Hub,Finally a hub that works with everything! All ports function perfectly and no driver issues. Highly recommended.,positive,0.39,0.387,0.847,satisfied
+22,USB-C Hub,Gets extremely hot during use. Worried it might be a fire hazard. Returned immediately.,positive,0.25,0.25,0.85,satisfied
+23,USB-C Hub,Works as advertised. Nothing groundbreaking but reliable and affordable. Exactly what I needed for my MacBook.,positive,0.25,0.25,0.25,satisfied
+24,USB-C Hub,Three out of four USB ports stopped working after a month. Very disappointing quality control.,negative,0.78,-0.78,0.91,frustrated
+25,USB-C Hub,"Brilliant little hub. Compact, well made, and solved all my port problems. Fast charging works great too.",positive,0.43,0.428,0.713,satisfied
+26,Desk Lamp,Beautiful lamp with great colour temperature options. The touch controls are intuitive. Perfect for late night work.,positive,0.59,0.588,0.838,delighted
+27,Desk Lamp,The adjustable arm is too stiff at first but loosens over time. Light quality is excellent though.,positive,0.36,0.359,0.633,satisfied
+28,Desk Lamp,Stopped working after 3 months. Cheap components inside despite the premium price tag. Very unhappy.,negative,0.19,-0.19,0.85,disappointed
+29,Desk Lamp,"Does what a lamp should do. Decent brightness, adjustable, and the USB charging port on the base is very handy.",neutral,0.05,0.049,0.889,indifferent
+30,Desk Lamp,My eyes feel so much better since switching to this lamp. The anti-glare feature is genuinely effective. Love it!,positive,0.58,0.575,0.633,delighted
+31,Mechanical Keyboard,Best keyboard I've ever owned. The tactile feedback is satisfying and my typing speed has genuinely improved.,positive,0.63,0.633,0.6,delighted
+32,Mechanical Keyboard,Too loud for an office environment but sounds amazing at home. Build quality is top notch.,positive,0.4,0.4,0.733,satisfied
+33,Mechanical Keyboard,Keys started double-typing after 2 months. For this price I expected much better durability.,positive,0.2,0.2,0.45,satisfied
+34,Mechanical Keyboard,Average. Looks good in photos but feels plasticky in real life. Disappointed given the reviews.,neutral,0.0,0.0,0.512,indifferent
+35,Mechanical Keyboard,Game changer for gaming. The response time is incredible and the RGB lighting is stunning. Zero regrets.,positive,0.23,0.225,0.625,satisfied
+36,Webcam,Crystal clear 4K image. My video calls have never looked better. Easy plug and play setup.,positive,0.34,0.344,0.572,satisfied
+37,Webcam,Autofocus keeps hunting and ruins calls. Very annoying. Returning this week.,negative,0.57,-0.575,0.6,frustrated
+38,Webcam,Good webcam for the price. 1080p is more than enough for work calls. Light correction works well in dim rooms.,positive,0.34,0.34,0.56,satisfied
+39,Webcam,It's alright. Nothing special. Does the job but there are better options at this price point.,positive,0.43,0.429,0.536,satisfied
+40,Webcam,Transformed my streaming setup! The image quality is professional level and my viewers immediately noticed the difference.,neutral,0.1,0.1,0.1,indifferent
+41,Wireless Mouse,Feels great in the hand and the tracking is flawless on any surface. Battery life is exceptional.,positive,0.82,0.822,0.917,delighted
+42,Wireless Mouse,Connection keeps dropping every few minutes. Makes it unusable for work. Very frustrating experience.,negative,0.36,-0.36,0.55,disappointed
+43,Wireless Mouse,"Solid mouse. Nothing to write home about but reliable, responsive and comfortable for all day use.",positive,0.2,0.2,0.45,satisfied
+44,Wireless Mouse,The scroll wheel broke after a month. Cheaply made despite looking decent. Would not buy again.,positive,0.28,0.283,0.683,satisfied
+45,Wireless Mouse,Perfect mouse! Ergonomic shape has eliminated my wrist pain completely. Worth every cent.,positive,0.65,0.65,0.55,delighted
+46,Phone Case,"Thin, lightweight and protective. Survived two drops already. Highly recommend for anyone who wants minimal bulk.",neutral,0.04,-0.035,0.523,indifferent
+47,Phone Case,Yellowed within a week. Looks terrible. These clear cases never last. Waste of money.,negative,0.28,-0.275,0.362,disappointed
+48,Phone Case,Decent case for the price. Buttons are easy to press and the camera cutout is precise. Does the job.,positive,0.33,0.333,0.767,satisfied
+49,Phone Case,Looks exactly like the photos and fits perfectly. Very happy with the quality considering the low price.,positive,0.42,0.417,0.517,satisfied
+50,Phone Case,Dropped my phone from a ladder and the screen survived! This case is incredible. Buying one for my whole family.,positive,0.55,0.55,0.65,delighted
